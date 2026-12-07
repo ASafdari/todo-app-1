@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction C: Berry board</title>
+<style>
+@font-face { font-family: "Bricolage Grotesque"; src: url("../fonts/bricolage-grotesque-latin.woff2") format("woff2"); font-weight: 200 800; font-display: block; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../fonts/atkinson-hyperlegible-400-latin.woff2") format("woff2"); font-weight: 400; font-display: block; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("../fonts/atkinson-hyperlegible-700-latin.woff2") format("woff2"); font-weight: 700; font-display: block; }
+:root {
+  --ground: #FFF5F7;
+  --surface: #FFFFFF;
+  --ink: #2A1420;
+  --muted: #6E5562;
+  --border: #F1DCE3;
+  --berry: #A3204F;
+  --berry-hover: #861A41;
+  --on-berry: #FFFFFF;
+  --sun: #FFC24B;
+  --blush: #FBE7EE;
+  --radius-s: 10px;
+  --radius-m: 14px;
+  --display: "Bricolage Grotesque", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 16px/1.5 "Atkinson Hyperlegible", sans-serif; }
+::selection { background: var(--blush); }
+:focus-visible { outline: 3px solid var(--berry); outline-offset: 2px; border-radius: 8px; }
+a { color: var(--berry); text-underline-offset: 3px; }
+.icon { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.top { display: flex; justify-content: space-between; align-items: center; padding: 10px 16px; gap: 8px; }
+.wordmark { font-family: var(--display); font-weight: 800; font-size: 26px; color: var(--berry); letter-spacing: -0.02em; }
+.who { font-size: 14px; color: var(--muted); display: flex; gap: 12px; align-items: center; }
+.who a { font-weight: 700; min-height: 44px; display: inline-flex; align-items: center; }
+.pill { appearance: none; border: 1.5px solid var(--border); background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; min-height: 44px; padding: 0 14px; border-radius: 999px; display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+.pill:hover { border-color: var(--berry); }
+
+/* the board */
+.board { display: grid; grid-auto-flow: column; grid-auto-columns: calc(100vw - 32px); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 16px 24px; scroll-padding: 16px; }
+.col { scroll-snap-align: start; background: var(--surface); border: 1.5px solid var(--border); border-radius: 22px; padding: 16px 12px 12px; min-width: 0; align-self: start; }
+.col-head { display: flex; justify-content: space-between; align-items: center; padding: 0 4px 8px; gap: 8px; }
+h2.list { margin: 0; font-family: var(--display); font-size: 28px; line-height: 1.1; font-weight: 700; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.icon-btn { appearance: none; background: none; border: 0; color: var(--muted); width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 12px; cursor: pointer; }
+.icon-btn:hover { background: var(--blush); color: var(--ink); }
+.text-btn { appearance: none; background: none; border: 0; font: inherit; font-size: 14px; font-weight: 700; color: var(--berry); min-height: 44px; padding: 0 8px; border-radius: var(--radius-s); cursor: pointer; }
+.text-btn:hover { background: var(--blush); }
+
+.add { display: flex; gap: 8px; margin: 4px 0 8px; }
+.field { flex: 1; min-width: 0; display: flex; align-items: center; background: var(--ground); border: 1.5px solid var(--border); border-radius: var(--radius-m); padding: 0 6px 0 12px; }
+.field:focus-within { border-color: var(--berry); background: var(--surface); }
+.field input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; color: var(--ink); background: transparent; min-height: 48px; }
+.field input::placeholder { color: var(--muted); }
+.btn { appearance: none; border: 1.5px solid transparent; font: inherit; font-weight: 700; min-height: 48px; padding: 0 16px; border-radius: var(--radius-m); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn-primary { background: var(--berry); color: var(--on-berry); }
+.btn-primary:hover { background: var(--berry-hover); }
+.btn-secondary { background: var(--surface); color: var(--berry); border-color: var(--berry); }
+.btn-danger { background: #8E1B1B; color: #fff; }
+.btn[disabled] { background: var(--border); color: var(--muted); cursor: not-allowed; }
+
+.todos { list-style: none; margin: 0; padding: 0; }
+.todo { display: grid; grid-template-columns: 44px 1fr auto; gap: 4px; align-items: center; padding: 4px 0; border-top: 1px solid var(--border); }
+.check { position: relative; width: 44px; height: 44px; display: grid; place-items: center; }
+.check input { appearance: none; margin: 0; width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--muted); background: var(--surface); cursor: pointer; }
+.check input:hover { border-color: var(--berry); }
+.check input:checked { background: var(--berry); border-color: var(--berry); }
+.check svg { position: absolute; width: 15px; height: 15px; stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0; pointer-events: none; }
+.check input:checked + svg { opacity: 1; }
+.ttl { padding: 8px 0; overflow-wrap: anywhere; min-width: 0; }
+.is-done .ttl { color: var(--muted); text-decoration: line-through; }
+/* signature: tear-off calendar leaf */
+.leaf { width: 60px; padding: 3px; border-radius: 10px; overflow: hidden; border: 1.5px solid var(--border); text-align: center; line-height: 1; background: var(--surface); margin-right: 4px; }
+.leaf .m { display: block; background: var(--sun); color: var(--ink); font-size: 12px; font-weight: 700; padding: 3px 4px; border-radius: 6px; }
+.leaf .d { display: block; font-family: var(--display); font-size: 20px; font-weight: 700; padding: 4px 0 5px; }
+.leaf.overdue { border-color: var(--berry); }
+.leaf.overdue .m { background: var(--berry); color: var(--on-berry); }
+.leaf.overdue .s { display: block; font-size: 12px; font-weight: 700; color: var(--berry); padding: 0 0 4px; }
+.col-foot { display: flex; justify-content: flex-end; gap: 4px; padding-top: 8px; border-top: 1px solid var(--border); }
+
+.sheet { padding: 24px 16px 64px; max-width: 760px; }
+.sheet h2 { font-family: var(--display); font-size: 23px; margin: 40px 0 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.err { color: #8E1B1B; font-size: 14px; font-weight: 700; margin: 6px 0 0; }
+.field.invalid { border-color: #8E1B1B; }
+.dialog { background: var(--surface); border-radius: 22px; padding: 20px; max-width: 360px; box-shadow: 0 16px 40px rgba(42,20,32,.18); }
+.dialog h3 { margin: 0 0 8px; font-family: var(--display); font-size: 21px; }
+.dialog p { margin: 0 0 16px; color: var(--muted); }
+.empty { background: var(--surface); border-radius: 22px; padding: 32px 16px; text-align: center; border: 1.5px solid var(--border); }
+.empty h3 { margin: 0 0 4px; font-family: var(--display); font-size: 26px; }
+.empty p { margin: 0 0 16px; color: var(--muted); }
+
+@media (min-width: 768px) {
+  .board { grid-auto-columns: 340px; scroll-snap-type: none; padding: 8px 24px 32px; gap: 16px; }
+  .top { padding: 16px 24px; }
+  .lists-btn { display: none; }
+  .sheet { padding: 24px 24px 64px; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+  <symbol id="i-lists" viewBox="0 0 24 24"><rect x="3" y="4" width="7" height="16" rx="2"/><rect x="14" y="4" width="7" height="10" rx="2"/></symbol>
+</svg>
+<header class="top">
+  <span class="wordmark">Todo</span>
+  <div class="row" style="gap:8px">
+    <button class="pill lists-btn" type="button"><svg class="icon"><use href="#i-lists"/></svg>Lists</button>
+    <div class="who"><span>Noor de Vries</span><a href="#signout">Sign out</a></div>
+  </div>
+</header>
+<main class="board" aria-label="Your lists">
+  <section class="col" aria-labelledby="l1">
+    <div class="col-head"><h2 class="list" id="l1">Home</h2><button class="icon-btn" type="button" aria-label="Actions for list Home"><svg class="icon"><use href="#i-more"/></svg></button></div>
+    <form class="add" onsubmit="return false"><label class="field"><input placeholder="Add to Home" aria-label="New todo in Home"><button class="icon-btn" type="button" aria-label="Add date"><svg class="icon"><use href="#i-cal"/></svg></button></label><button class="btn btn-primary" type="submit" aria-label="Add to Home"><svg class="icon"><use href="#i-plus"/></svg></button></form>
+    <ul class="todos">
+      <li class="todo"><label class="check"><input type="checkbox" aria-label="Call the plumber about the kitchen tap"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label><span class="ttl">Call the plumber about the kitchen tap</span><span class="leaf overdue" title="Due Sat 5 Dec"><span class="m">Dec</span><span class="d">5</span><span class="s">Overdue</span></span></li>
+      <li class="todo is-done"><label class="check"><input type="checkbox" checked aria-label="Oat milk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label><span class="ttl">Oat milk</span><span></span></li>
+      <li class="todo"><label class="check"><input type="checkbox" aria-label="Book a dentist appointment"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label><span class="ttl">Book a dentist appointment</span><span class="leaf" title="Due Sat 12 Dec"><span class="m">Dec</span><span class="d">12</span></span></li>
+      <li class="todo"><label class="check"><input type="checkbox" aria-label="Water the plants"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label><span class="ttl">Water the plants</span><span></span></li>
+      <li class="todo is-done"><label class="check"><input type="checkbox" checked aria-label="Return library books"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label><span class="ttl">Return library books</span><span></span></li>
+      <li class="todo"><label class="check"><input type="checkbox" aria-label="Pay the energy bill"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label><span class="ttl">Pay the energy bill</span><span class="leaf" title="Due Fri 18 Dec"><span class="m">Dec</span><span class="d">18</span></span></li>
+      <li class="todo"><label class="check"><input type="checkbox" aria-label="Find the warranty card"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label><span class="ttl">Find the warranty card for the washing machine before the repair visit on Thursday</span><span></span></li>
+    </ul>
+    <div class="col-foot"><button class="text-btn" type="button">Mark all done</button><button class="text-btn" type="button">Clear completed</button></div>
+  </section>
+  <section class="col" aria-labelledby="l2">
+    <div class="col-head"><h2 class="list" id="l2">Groceries</h2><button class="icon-btn" type="button" aria-label="Actions for list Groceries"><svg class="icon"><use href="#i-more"/></svg></button></div>
+    <form class="add" onsubmit="return false"><label class="field"><input placeholder="Add to Groceries" aria-label="New todo in Groceries"></label><button class="btn btn-primary" type="submit" aria-label="Add to Groceries"><svg class="icon"><use href="#i-plus"/></svg></button></form>
+    <ul class="todos">
+      <li class="todo"><label class="check"><input type="checkbox" aria-label="Sourdough loaf"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label><span class="ttl">Sourdough loaf</span><span></span></li>
+      <li class="todo"><label class="check"><input type="checkbox" aria-label="Tomatoes"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label><span class="ttl">Tomatoes</span><span></span></li>
+      <li class="todo is-done"><label class="check"><input type="checkbox" checked aria-label="Coffee beans"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label><span class="ttl">Coffee beans</span><span></span></li>
+    </ul>
+  </section>
+  <section class="col" aria-labelledby="l3">
+    <div class="col-head"><h2 class="list" id="l3">Work</h2><button class="icon-btn" type="button" aria-label="Actions for list Work"><svg class="icon"><use href="#i-more"/></svg></button></div>
+    <form class="add" onsubmit="return false"><label class="field"><input placeholder="Add to Work" aria-label="New todo in Work"></label><button class="btn btn-primary" type="submit" aria-label="Add to Work"><svg class="icon"><use href="#i-plus"/></svg></button></form>
+    <ul class="todos">
+      <li class="todo"><label class="check"><input type="checkbox" aria-label="Send the Q4 report"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label><span class="ttl">Send the Q4 report</span><span class="leaf" title="Due Mon 7 Dec"><span class="m">Dec</span><span class="d">7</span></span></li>
+    </ul>
+  </section>
+  <section class="col" aria-labelledby="l4">
+    <div class="col-head"><h2 class="list" id="l4">Errands</h2><button class="icon-btn" type="button" aria-label="Actions for list Errands"><svg class="icon"><use href="#i-more"/></svg></button></div>
+    <form class="add" onsubmit="return false"><label class="field"><input placeholder="Add to Errands" aria-label="New todo in Errands"></label><button class="btn btn-primary" type="submit" aria-label="Add to Errands"><svg class="icon"><use href="#i-plus"/></svg></button></form>
+    <p style="color:var(--muted);margin:8px 4px">Nothing here yet.</p>
+  </section>
+</main>
+<section class="sheet" aria-label="Components">
+  <h2>Buttons</h2>
+  <div class="row"><button class="btn btn-primary" type="button">Add</button><button class="btn btn-secondary" type="button">Cancel</button><button class="btn btn-danger" type="button">Delete list</button><button class="btn btn-primary" type="button" disabled>Save</button></div>
+  <h2>Field with error</h2>
+  <label class="field invalid"><input placeholder="List name" aria-label="List name" aria-invalid="true" aria-describedby="e1"></label>
+  <p class="err" id="e1">List name must be 1–100 characters</p>
+  <h2>Confirm</h2>
+  <div class="dialog" role="dialog" aria-labelledby="d1"><h3 id="d1">Delete “Home” and its 7 todos?</h3><p>This can’t be undone.</p><div class="row"><button class="btn btn-danger" type="button">Delete list</button><button class="btn btn-secondary" type="button">Cancel</button></div></div>
+  <h2>First run</h2>
+  <div class="empty"><h3>Start your first list</h3><p>Give it a name, like Groceries or Work.</p><form class="add" onsubmit="return false" style="margin:0"><label class="field"><input placeholder="List name" aria-label="List name"></label><button class="btn btn-primary" type="submit">Create list</button></form></div>
+</section>
+</body>
+</html>
