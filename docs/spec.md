@@ -101,7 +101,10 @@ Session lifetimes:
   Given a user whose Keycloak session has passed its idle or max lifetime / When
   they make a request / Then they are redirected to sign-in. If the request was a
   form post, its input is discarded: nothing is saved, and after signing in the
-  user lands on the page the form was on (a GET).
+  user lands on the page the form was on (a GET). The sign-in page opens with the
+  user's email pre-filled (passed to Keycloak as the OIDC `login_hint`) and the
+  focus in Password. The app does not store the email for this; it reads it from
+  the session's ID token at the redirect.
 - **AC-007** Remember me
   Given the Keycloak sign-in page / When the user signs in with "Remember me"
   ticked / Then the session lasts up to 30 days (idle and max). With it unticked,
@@ -112,7 +115,9 @@ Session lifetimes:
   created and the user lands in the app (AC-002). The Name becomes the `name`
   claim (AC-008). Rules and messages: Email must be an email address Keycloak
   accepts and not already registered ("An account with this email already
-  exists"); Name is required, at most 255 characters (Keycloak's limit);
+  exists"; this reveals that an account exists, an accepted exception to the
+  security rule for the local pilot without an email server, to revisit when
+  email exists); Name is required, at most 255 characters (Keycloak's limit);
   Password at least 8 characters ("Password must be at least 8 characters"),
   with no other rule; Confirm password must match ("Passwords don't match").
   On any error nothing is created and the entered Email and Name are kept.
@@ -335,3 +340,6 @@ Session lifetimes:
   register (email, name, password ≥ 8), AC-009a no password reset, AC-025 and
   AC-037 add "Move to top" / "Move to bottom", AC-027 list colour, AC-060 updated,
   AC-073 error page, constraint for the custom Keycloak theme.
+- 2026-12-07: amended at /ui-design round 1, answered by Ali: AC-006 pre-fills
+  the email on sign-in after an expired session (`login_hint`); AC-009 records the
+  account-enumeration message as an accepted pilot exception.

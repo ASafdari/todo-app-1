@@ -1,0 +1,6 @@
+[
+  { "name": "open-groceries",
+    "do": [{ "click": "role=link[name=\"Groceries\"]" }],
+    "expect": [{ "selector": "role=heading[level=1]", "text": "Groceries" },
+               { "selector": "role=checkbox[name=\"Sourdough loaf\"]", "visible": true }] }
+]

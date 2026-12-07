@@ -42,10 +42,18 @@ Spec: docs/spec.md · Track: product
 ## Scope (from the spec)
 Every screen: phone 390, tablet 768, desktop 1440; 200% text; loading (slow
 network) and offline (request failed) where a request happens.
+- 200% text is shown by doubling every text-size token with the layout
+  unchanged (WCAG 1.4.4), so the page has to reflow at every width.
+- Sign-in and register are plain form posts to Keycloak. Their loading state is
+  the pending button; offline is the browser's own error page, which a theme
+  can't style. Keycloak's own error page is out of scope for the pilot.
+- A list is renamed, moved and deleted from its list header's "…" menu (flows
+  J8 allows the overview or the header; the header was chosen). Overview cards
+  are links only, and reorder there is by drag.
 
 | Screen / page | States | AC / QS ids |
 |---|---|---|
-| Lists overview | first run (empty), default, many lists (100), long and mixed-script names, create invalid ("List name must be 1–100 characters"), list limit ("You can have at most 100 lists"), reorder (drag + Move up/down), rename inline (JS) | AC-002, AC-008, AC-020–023, AC-025, AC-060 |
+| Lists overview | first run (empty), default, many lists (100), long and mixed-script names, create invalid ("List name must be 1–100 characters"), list limit ("You can have at most 100 lists"), reorder (drag + Move up/down), reorder (drag; keyboard and no-JS moves are in the list's menu) | AC-002, AC-008, AC-020–023, AC-025, AC-060 |
 | Rename list (no-JS page) | default, invalid name, stale ("This list changed since you opened it") | AC-023, AC-026, AC-060 |
 | List detail (todos) | empty list, default (open + done mixed, with and without due dates), overdue badges, all done ("Mark all done" hidden), none done ("Clear completed" hidden), 500 todos, long and mixed-script titles, create invalid title ("Title must be 1–200 characters"), invalid date ("Enter a date between 2000 and 2100"), todo limit ("A list can hold at most 500 todos"), "Mark all done" failed (error, nothing changed), reorder | AC-030–037, AC-040–042, AC-050–054, AC-060 |
 | Edit todo (inline with JS; page without) | default, invalid title, invalid date, stale ("This todo changed since you opened it"), remove due date | AC-034, AC-038, AC-060 |
@@ -72,8 +80,46 @@ See `references/sources.md`. Per reference: file, URL, what it's for. At least
 ## Direction (after gate 1)
 - Chosen: D. Pastel outline (from Ali's Dribbble reference, `references/dribble-*.webp`)
 - Palette, type, layout idea and principle: see `directions/notes.md`
+- Palette roles (tokens): lime = selection and the primary action; lilac, mint,
+  sky, peach = list colours (each list keeps its own on its card, its rail dot and
+  its list header); sky also = information banners; rose (`warn`) = the Overdue
+  badge and error banners, with ink text and an outline; red (`danger`) = error
+  text, error borders and destructive actions; black at 40% = dialog scrim.
+  Hover on secondary controls, menu rows and chips is a neutral grey
+  (`hover`). Confirmation toasts ("Saved") are white with an outline. Error
+  text on a pastel card is ink with a red icon and a red field border, because
+  red on a pastel fails AA. The server error page's card is rose.
+- Delete is outlined everywhere. Filled red is only for a dialog's confirming
+  button. Dialog buttons read Cancel, then the action, in every layout.
+- From 1024 px a left rail of lists replaces the chip row (Ali, 2026-12-07).
 - What I changed in it: lime left out of the list colours (4 pastels: lilac, mint, sky, peach), so an unselected list never looks selected.
 
 ## Motion spec (after the screens pass)
+Motion answers the user's action and shows what changed. Nothing moves on its own
+except the pending spinner. Demo and frames: `components.html` → Motion;
+`shots/motion/`.
+
 | Element | Trigger | Property | Duration token | Easing token | Reduced motion |
 |---|---|---|---|---|---|
+| Todo checkbox | tick or untick (click, Space) | background-color, border-color | `duration-fast` | `ease-out` | same (colour only) |
+| Tick mark | tick | stroke-dashoffset (the tick draws) | `duration-fast` | `ease-out` | shown at once |
+| Todo title | tick or untick | color, text-decoration-color (strikethrough fades in) | `duration-base` | `ease-out` | changes at once |
+| Lifted row | drag starts on the handle | box-shadow | `duration-fast` | `ease-out` | same (no movement involved) |
+| Other rows | a drop, or Move up / down / top / bottom | transform: translateY, from the old place to the new (FLIP) | `duration-base` | `ease-in-out` | rows jump; the moved row's list-colour highlight shows where it went |
+| Dialog scrim | open | opacity 0 → 1 | `duration-base` | `ease-out` | opacity, `duration-fast` |
+| Dialog | open | opacity, transform: translateY(`spacing-2`) → 0 | `duration-base` | `ease-out` | opacity only, `duration-fast` |
+| Dialog and scrim | close (Cancel, Esc, confirm) | opacity, transform | `duration-fast` | `ease-in-out` | opacity only |
+| Spinner | pending (Saving…, Signing in…) | rotate, one turn | `duration-spin` | `ease-linear` | still ring; the button label says what is pending |
+
+In the app:
+- **Dialog:** Base UI Dialog / Alert Dialog drives open and close through
+  `data-starting-style` / `data-ending-style`. The mockup uses `@starting-style`
+  on a native `<dialog>`.
+- **Reorder slide:** a FLIP over the drag library's drop. The drag library is
+  chosen in `/design`.
+- **Not animated:**
+  - the Overdue badge hides at once on tick;
+  - toasts appear at once;
+  - the moved or saved row's highlight appears at once and stays until the
+    next action (no AC says when it clears, so it gets no fade);
+  - pages and lists change with no transition.

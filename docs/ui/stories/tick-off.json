@@ -1,0 +1,14 @@
+[
+  { "name": "tick-overdue",
+    "do": [{ "check": "role=checkbox[name=\"Call the plumber about the kitchen tap\"]" }],
+    "expect": [{ "selector": "role=region[name=\"Todos in Home\"] >> text=Overdue", "visible": false }] },
+  { "name": "tick-plants",
+    "do": [{ "check": "role=checkbox[name=\"Water the plants\"]" }],
+    "expect": [{ "selector": "role=button[name=\"Clear completed\"]", "visible": true }] },
+  { "name": "tick-bill",
+    "do": [{ "check": "role=checkbox[name=\"Pay the energy bill\"]" }],
+    "expect": [{ "selector": "role=button[name=\"Mark all done\"]", "visible": true }] },
+  { "name": "untick-overdue",
+    "do": [{ "click": "role=checkbox[name=\"Call the plumber about the kitchen tap\"]" }],
+    "expect": [{ "selector": "role=region[name=\"Todos in Home\"] >> text=Overdue", "visible": true }] }
+]

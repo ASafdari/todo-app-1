@@ -1,0 +1,12 @@
+[
+  { "name": "email",
+    "do": [{ "fill": "role=textbox[name=\"Email\"]", "value": "noor@example.com" }],
+    "expect": [{ "selector": "role=textbox[name=\"Email\"]", "value": "noor@example.com" }] },
+  { "name": "password",
+    "do": [{ "fill": "input[name=\"password\"]", "value": "correct horse battery" }] },
+  { "name": "remember-me",
+    "do": [{ "check": "role=checkbox[name=\"Remember me\"]" }] },
+  { "name": "sign-in",
+    "do": [{ "click": "role=button[name=\"Sign in\"]" }],
+    "expect": [{ "selector": "role=heading[name=\"Your lists\"]", "visible": true }] }
+]

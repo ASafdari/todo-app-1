@@ -1,0 +1,13 @@
+[
+  { "name": "groceries",
+    "do": [{ "fill": "role=textbox[name=\"List name\"]", "value": "Groceries" }, { "press": "Enter" }],
+    "expect": [{ "selector": "role=link[name=\"Groceries\"]", "visible": true },
+               { "selector": "role=textbox[name=\"List name\"]", "value": "" }] },
+  { "name": "work",
+    "do": [{ "fill": "role=textbox[name=\"List name\"]", "value": "Work" }, { "press": "Enter" }],
+    "expect": [{ "selector": "role=link[name=\"Work\"]", "visible": true }] },
+  { "name": "home",
+    "do": [{ "fill": "role=textbox[name=\"List name\"]", "value": "Home" }, { "press": "Enter" }],
+    "expect": [{ "selector": "role=link[name=\"Home\"]", "visible": true },
+               { "selector": "role=textbox[name=\"List name\"]", "value": "" }] }
+]

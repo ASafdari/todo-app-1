@@ -20,8 +20,8 @@ Source: docs/spec.md (approved), docs/ui/brief.md, docs/PRODUCT.md, shape interv
   dark mode; English UI only; no undo for a single delete (AC-036); no
   notifications. Directions vary the organisation (navigation model, how the
   screen divides, density), not only the look.
-- **Open decisions a builder must not invent:** registration fields and rules,
-  "forgot password", generic error page copy (all TBD Ali, in the brief).
+- **Settled at gate 1 (2026-12-07):** registration fields and rules (AC-009),
+  no password reset (AC-009a), the error page copy (AC-073).
 
 Effort is counted as **inputs**: a tap, a click, a key press that submits, or a
 field typed into (typing one field counts as 1 input).
@@ -78,8 +78,11 @@ field typed into (typing one field counts as 1 input).
 - **Plan (direction D):** inside a list, a row of list chips (lime = current,
   "All lists" first) switches lists in one tap. From the overview, one tap on a
   list card. Sign-in lands on the page that was asked for (AC-001).
+- **Wide screens (1024 px and up, Ali 2026-12-07):** a 240 px left rail lists
+  All lists, every list with its colour dot, and "+ New list"; the chip row is
+  for narrower screens.
 - **Budget:** 1 input from inside a list to another list's todos (at most 2 when
-  the chip is scrolled out of view).
+  the chip is scrolled out of view; always 1 with the rail).
 - **Errors:** a list deleted in another tab → 404 page with a way back to the
   lists (AC-010).
 - **Real products:** Apple Reminders: the lists screen is home and a list opens
@@ -166,7 +169,8 @@ field typed into (typing one field counts as 1 input).
   me" and "Sign in". Lands on the page first asked for (AC-001). Without
   "Remember me": 30 min idle / 10 h max; with it, 30 days (AC-007).
 - **Budget:** 3 inputs with a password manager (fill, tick Remember me, Sign in);
-  4 typed.
+  4 typed. After an expired session the email is pre-filled and Password has the
+  focus (AC-006): 2 inputs (password, Sign in).
 - **Errors:** wrong credentials → Keycloak's error, with the username field kept.
   Expired session → back on this page, and any form input is discarded (AC-006).
 - **Real products:** Google Tasks and Todoist both use one sign-in form with a

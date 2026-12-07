@@ -85,7 +85,8 @@ Amsterdam default zone). This is a design choice, not in the spec.
   (lime = current, "All lists" first) for 1-tap switching, a condensed title, the
   bulk actions, the todos as outlined rows in one panel, and the add field pinned
   to the bottom on a phone (static in this mockup so the full-page capture shows
-  it in place).
+  it in place). From 1024 px a 240 px left rail replaces the chip row (Ali,
+  2026-12-07, after review round 1).
 - **Palette:** paper `#FFFFFF`, ink `#000000` (text and 1.5 px outlines), muted
   `#5C5C66`, hairline `#E4E4EA`, lime `#D4FF3A` (selected chip, primary action,
   checked), pastels lilac `#D9C6FF`, mint `#B8F5B0`, sky `#BEE6FF`, peach `#FFD9A8`
