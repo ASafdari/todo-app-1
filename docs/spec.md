@@ -101,11 +101,31 @@ Session lifetimes:
   Given a user whose Keycloak session has passed its idle or max lifetime / When
   they make a request / Then they are redirected to sign-in. If the request was a
   form post, its input is discarded: nothing is saved, and after signing in the
-  user lands on the page the form was on (a GET).
+  user lands on the page the form was on (a GET). The sign-in page opens with the
+  user's email pre-filled (passed to Keycloak as the OIDC `login_hint`) and the
+  focus in Password. The app does not store the email for this; it reads it from
+  the session's ID token at the redirect.
 - **AC-007** Remember me
   Given the Keycloak sign-in page / When the user signs in with "Remember me"
   ticked / Then the session lasts up to 30 days (idle and max). With it unticked,
   the session lasts 30 min idle and 10 h max.
+- **AC-009** Register
+  Given the sign-in page / When a visitor chooses "Register" / Then the form asks
+  for Email, Name, Password and Confirm password. On success the account is
+  created and the user lands in the app (AC-002). The Name becomes the `name`
+  claim (AC-008). Rules and messages: Email must be an email address Keycloak
+  accepts and not already registered ("An account with this email already
+  exists"; this reveals that an account exists, an accepted exception to the
+  security rule for the local pilot without an email server, to revisit when
+  email exists); Name is required ("Enter your name"), at most 255 characters (Keycloak's
+  limit);
+  Password at least 8 characters ("Password must be at least 8 characters"),
+  with no other rule; Confirm password must match ("Passwords don't match").
+  On any error nothing is created and the entered Email and Name are kept.
+- **AC-009a** No password reset
+  Given the sign-in page / When it is shown / Then it offers no "Forgot
+  password?" link. A user who forgets their password asks the operator, who
+  resets it in the Keycloak admin console.
 
 ### Isolation
 - **AC-010** Own data only
@@ -141,8 +161,21 @@ Session lifetimes:
   cancel, nothing changes.
 - **AC-025** Reorder lists
   Given a user with two or more lists / When they drag a list to a new position,
-  or use its "Move up" / "Move down" controls / Then the new order is saved and
-  shown on every later page load.
+  or use its "Move up", "Move down", "Move to top" or "Move to bottom" controls /
+  Then the new order is saved and shown on every later page load.
+- **AC-028** List summary
+  Given a list / When the lists overview is shown / Then its card shows the
+  number of its open todos ("4 open"; "No todos" when the list is empty; "All
+  done" when every todo is done), the earliest due date among its open todos if
+  any of them has one, and, when at least one open todo is overdue (AC-050 to
+  AC-054), a badge with the count ("1 overdue"). From 1024 px, each list in the
+  rail shows its number of open todos, and nothing when it is 0. The values
+  reflect the saved state when the page is loaded.
+- **AC-027** List colour
+  Given any list / When it is shown on the lists overview / Then its card has one
+  of four colours (lilac, mint, sky, peach), derived from the list's ID. The
+  colour never changes when the list is renamed or reordered. It is not a
+  setting, and two lists can share a colour.
 
 ### Todos
 - **AC-030** Create todo
@@ -181,9 +214,9 @@ Session lifetimes:
   deleted immediately, with no confirmation and no undo.
 - **AC-037** Reorder todos
   Given a list with two or more todos / When the user drags a todo to a new
-  position, or uses its "Move up" / "Move down" controls / Then the new order is
-  saved and shown on every later page load. Done and not-done todos are
-  reordered the same way.
+  position, or uses its "Move up", "Move down", "Move to top" or "Move to
+  bottom" controls / Then the new order is saved and shown on every later page
+  load. Done and not-done todos are reordered the same way.
 
 ### Bulk actions
 - **AC-040** Mark all done
@@ -196,6 +229,16 @@ Session lifetimes:
   completed" / Then they are asked to confirm, and the prompt states how many
   todos will be removed. On confirm, all done todos in the list are permanently
   deleted in one all-or-nothing operation. On cancel, nothing changes.
+- **AC-043** Undo "Mark all done"
+  Given "Mark all done" has just succeeded / When the list is shown / Then a
+  message states how many todos it marked done ("5 todos marked done") with an
+  "Undo" action. The message stays until the user's next action on the page or
+  until they leave it, with no time limit; only the latest "Mark all done" can be
+  undone. When the user chooses "Undo", the todos that "Mark all done" changed
+  become not done again in one all-or-nothing operation, except those deleted or
+  already reopened since. Positions are unchanged, and overdue badges return at
+  once (AC-054). If the undo fails, no todo changes, and the user sees an error
+  message and can try again.
 - **AC-042** Bulk actions unavailable
   Given a list where no todo is open (for "Mark all done") or no todo is done
   (for "Clear completed") / When the list is shown / Then that action is hidden.
@@ -227,9 +270,10 @@ Session lifetimes:
 ### No-JavaScript
 - **AC-060** Every form works without JS
   Given a browser with JavaScript disabled / When the user performs any action in
-  AC-003 and AC-020 to AC-041 / Then it completes with full-page form posts and
-  gives the same saved result as with JS. Reordering uses "Move up" / "Move down",
-  and confirmations use a confirmation page.
+  AC-003 and AC-020 to AC-043 / Then it completes with full-page form posts and
+  gives the same saved result as with JS. Reordering uses "Move up", "Move
+  down", "Move to top" and "Move to bottom", and confirmations use a
+  confirmation page.
 
 ### Operations
 - **AC-070** Liveness
@@ -244,6 +288,12 @@ Session lifetimes:
   makes a request, or the overdue job runs / Then a trace for it, with spans for
   its database calls, and its logs carrying the same trace ID, are visible in the
   collector's output.
+- **AC-073** Error page
+  Given any app request / When it fails with an unexpected server error / Then
+  the user sees a page with the heading "Something went wrong on our side", the
+  text "Your last change may not have been saved. Go back and try again." and a
+  "Back to your lists" link. No error code is shown; the error is logged with its
+  trace ID.
 
 ## Quality scenarios
 - **QS-001** performance
@@ -276,11 +326,12 @@ Session lifetimes:
 ## Constraints
 - Tier 1: Next.js modulith (`~/.claude/skills/design/tiers.md`).
 - Identity: Keycloak via OIDC, run locally in Docker Compose. Back-channel logout
-  is required.
+  is required. The sign-in and registration pages use a custom Keycloak login
+  theme in the app's visual design. No email server: no password reset or email
+  verification.
 - Data: Postgres. Runtime: Docker Compose (self-hosted). CI: GitHub Actions.
 - Every form works without JavaScript (progressive enhancement).
-- Public GitHub repo: no secrets in the repo. Licence: a free, permissive licence;
-  which one is TBD Q8.
+- Public GitHub repo: no secrets in the repo. Licence: MIT (`LICENSE`).
 - No deadline.
 
 ## Data and privacy
@@ -297,9 +348,20 @@ Session lifetimes:
 ## Open questions
 | # | Question | Owner | Blocks |
 |---|---|---|---|
-| Q8 | TBD: Which free licence: MIT or Apache-2.0? Doesn't block approval. | Ali | Constraints |
+| — | None open. Q8 (licence) resolved: MIT. | — | — |
 
 ## Changelog
 - 2026-12-07: created from `docs/notes/spec-notes.md` and the interview.
 - 2026-12-07: resolved Q1–Q7 and Q9–Q12; added AC-008, AC-026, AC-038, AC-054.
 - 2026-12-07: approved.
+- 2026-12-07: amended at /ui-design gate 1, each change answered by Ali: AC-009
+  register (email, name, password ≥ 8), AC-009a no password reset, AC-025 and
+  AC-037 add "Move to top" / "Move to bottom", AC-027 list colour, AC-060 updated,
+  AC-073 error page, constraint for the custom Keycloak theme.
+- 2026-12-07: amended at /ui-design round 1, answered by Ali: AC-006 pre-fills
+  the email on sign-in after an expired session (`login_hint`); AC-009 records the
+  account-enumeration message as an accepted pilot exception.
+- 2026-12-07: amended at /ui-design gate 2, each change answered by Ali: AC-009
+  "Enter your name"; AC-028 list summary (open count, next due date, overdue
+  count on cards; open count in the rail); AC-043 undo "Mark all done"; AC-060
+  covers AC-043; Q8 resolved (MIT).

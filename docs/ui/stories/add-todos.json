@@ -1,0 +1,14 @@
+[
+  { "name": "first-todo",
+    "do": [{ "fill": "role=textbox[name=\"New todo\"]", "value": "Buy wrapping paper" }, { "press": "Enter" }],
+    "expect": [{ "selector": "role=checkbox[name=\"Buy wrapping paper\"]", "visible": true },
+               { "selector": "role=textbox[name=\"New todo\"]", "value": "" }] },
+  { "name": "second-todo",
+    "do": [{ "fill": "role=textbox[name=\"New todo\"]", "value": "Order the Christmas tree" }, { "press": "Enter" }],
+    "expect": [{ "selector": "role=checkbox[name=\"Order the Christmas tree\"]", "visible": true },
+               { "selector": "role=textbox[name=\"New todo\"]", "value": "" }] },
+  { "name": "third-todo",
+    "do": [{ "fill": "role=textbox[name=\"New todo\"]", "value": "Descale the kettle" }, { "press": "Enter" }],
+    "expect": [{ "selector": "role=checkbox[name=\"Descale the kettle\"]", "visible": true },
+               { "selector": "role=textbox[name=\"New todo\"]", "value": "" }] }
+]

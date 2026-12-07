@@ -1,0 +1,7 @@
+# /ui-design working files
+docs/ui/shots/
+.impeccable/
+# third-party reference captures (see docs/ui/references/sources.md)
+docs/ui/references/*.webp
+docs/ui/references/*.png
+docs/ui/references/*.jpg

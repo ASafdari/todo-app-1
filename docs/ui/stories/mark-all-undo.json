@@ -1,0 +1,11 @@
+[
+  { "name": "mark-all-done",
+    "do": [{ "click": "role=button[name=\"Mark all done\"]" }],
+    "expect": [{ "selector": "role=status >> text=5 todos marked done", "visible": true },
+               { "selector": "role=button[name=\"Undo\"]", "visible": true },
+               { "selector": "role=region[name=\"Todos in Home\"] >> text=Overdue", "visible": false }] },
+  { "name": "undo",
+    "do": [{ "click": "role=button[name=\"Undo\"]" }],
+    "expect": [{ "selector": "role=button[name=\"Mark all done\"]", "visible": true },
+               { "selector": "role=region[name=\"Todos in Home\"] >> text=Overdue", "visible": true }] }
+]

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction B: Mint tabs</title>
+<style>
+@font-face { font-family: "Figtree"; src: url("../fonts/figtree-latin.woff2") format("woff2"); font-weight: 300 900; font-display: block; }
+:root {
+  --ground: #F3FAF5;
+  --surface: #FFFFFF;
+  --ink: #15302A;
+  --muted: #4F6B62;
+  --line: #DCEBE2;
+  --green: #1E7F5C;
+  --green-hover: #176A4C;
+  --on-green: #FFFFFF;
+  --mint: #E3F4EA;
+  --coral: #F26B4F;
+  --coral-tint: #FFE7E1;
+  --on-coral: #3B0F07;
+  --danger: #B3261E;
+  --radius-s: 10px;
+  --radius-m: 16px;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 16px/1.5 "Figtree", sans-serif; }
+::selection { background: var(--mint); }
+:focus-visible { outline: 3px solid var(--green); outline-offset: 2px; border-radius: 8px; }
+a { color: var(--green); text-underline-offset: 3px; }
+.icon { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+.app { display: grid; grid-template-columns: minmax(0, 1fr); min-height: 100svh; }
+.rail, .main, .sheet { min-width: 0; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px 4px; }
+.wordmark { font-weight: 800; font-size: 23px; letter-spacing: -0.01em; color: var(--green); }
+.who { font-size: 14px; color: var(--muted); display: flex; gap: 12px; align-items: center; }
+.who a { font-weight: 600; min-height: 44px; display: inline-flex; align-items: center; }
+/* tabs */
+.tabs { display: flex; gap: 8px; overflow-x: auto; padding: 8px 16px 12px; scrollbar-width: none; }
+.tab { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 16px; border-radius: 999px; background: var(--surface); border: 1.5px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 600; }
+.tab:hover { border-color: var(--green); }
+.tab[aria-current="page"] { background: var(--green); border-color: var(--green); color: var(--on-green); }
+.tab.new { border-style: dashed; color: var(--green); }
+.side-title { display: none; }
+
+.main { padding: 0 16px 32px; max-width: 760px; width: 100%; }
+.head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 8px 0 12px; }
+h1 { margin: 0; font-size: 28px; line-height: 1.15; font-weight: 700; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+.text-btn { appearance: none; background: none; border: 0; font: inherit; font-size: 14px; font-weight: 700; color: var(--green); min-height: 44px; padding: 0 10px; border-radius: var(--radius-s); cursor: pointer; }
+.text-btn:hover { background: var(--mint); color: var(--green-hover); }
+.icon-btn { appearance: none; background: none; border: 0; color: var(--muted); width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 12px; cursor: pointer; }
+.icon-btn:hover { background: var(--mint); color: var(--ink); }
+
+.add { display: flex; gap: 8px; margin-bottom: 12px; }
+.field { flex: 1; min-width: 0; display: flex; align-items: center; background: var(--surface); border: 1.5px solid var(--line); border-radius: var(--radius-m); padding: 0 6px 0 14px; }
+.field:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px var(--mint); }
+.field input { flex: 1; min-width: 0; border: 0; outline: 0; font: inherit; color: var(--ink); background: transparent; min-height: 48px; }
+.field input::placeholder { color: var(--muted); }
+.btn { appearance: none; border: 1.5px solid transparent; font: inherit; font-weight: 700; min-height: 48px; padding: 0 18px; border-radius: var(--radius-m); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn-primary { background: var(--green); color: var(--on-green); }
+.btn-primary:hover { background: var(--green-hover); }
+.btn-secondary { background: var(--surface); color: var(--green); border-color: var(--green); }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn[disabled] { background: var(--line); color: var(--muted); cursor: not-allowed; }
+
+.todos { list-style: none; margin: 0; padding: 4px; background: var(--surface); border-radius: 20px; border: 1.5px solid var(--line); }
+.todo { display: grid; grid-template-columns: 44px 1fr 44px; gap: 4px; align-items: start; padding: 6px 4px; border-radius: 14px; }
+.todo + .todo { margin-top: 2px; }
+.todo.is-done { background: var(--mint); }
+/* signature: pebble checkbox */
+.check { position: relative; width: 44px; height: 44px; display: grid; place-items: center; }
+.check input { appearance: none; margin: 0; width: 28px; height: 28px; border-radius: 9px; border: 2px solid #9DB8AE; background: var(--surface); cursor: pointer; }
+.check input:hover { border-color: var(--green); }
+.check input:checked { background: var(--green); border-color: var(--green); }
+.check svg { position: absolute; width: 16px; height: 16px; stroke: #fff; stroke-width: 3; fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0; pointer-events: none; }
+.check input:checked + svg { opacity: 1; }
+.body { padding: 10px 0 8px; min-width: 0; overflow-wrap: anywhere; }
+.is-done .ttl { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; font-size: 14px; color: var(--muted); align-items: center; }
+.due { display: inline-flex; gap: 4px; align-items: center; }
+.due .icon { width: 16px; height: 16px; }
+.badge { padding: 1px 8px; border-radius: 999px; background: var(--coral); color: var(--on-coral); font-size: 13px; font-weight: 700; }
+.is-overdue .due { color: var(--ink); font-weight: 600; }
+
+.sheet { padding: 48px 16px 64px; max-width: 760px; }
+.sheet h2 { font-size: 23px; margin: 40px 0 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.err { color: var(--danger); font-size: 14px; font-weight: 600; margin: 6px 0 0; }
+.field.invalid { border-color: var(--danger); }
+.dialog { background: var(--surface); border-radius: 20px; padding: 20px; max-width: 360px; box-shadow: 0 16px 40px rgba(21,48,42,.18); }
+.dialog h3 { margin: 0 0 8px; font-size: 19px; }
+.dialog p { margin: 0 0 16px; color: var(--muted); }
+.empty { background: var(--surface); border-radius: 20px; padding: 32px 16px; text-align: center; border: 1.5px solid var(--line); }
+.empty h3 { margin: 0 0 4px; font-size: 23px; }
+.empty p { margin: 0 0 16px; color: var(--muted); }
+
+@media (min-width: 900px) {
+  .app { grid-template-columns: 260px minmax(0, 1fr); }
+  .rail { grid-row: 1 / span 3; background: var(--surface); border-right: 1.5px solid var(--line); padding: 20px 12px; min-height: 100svh; }
+  .tabs { flex-direction: column; overflow: visible; padding: 8px 0; gap: 4px; }
+  .tab { border: 0; border-radius: 12px; background: transparent; justify-content: flex-start; }
+  .tab:hover { background: var(--mint); }
+  .tab[aria-current="page"] { background: var(--mint); color: var(--ink); }
+  .tab.new { border: 1.5px dashed var(--line); }
+  .tab.new:hover { color: var(--green-hover); }
+  .top { padding: 0 4px 12px; }
+  .main { padding: 32px 48px; }
+  .sheet { padding: 0 48px 64px; grid-column: 2; }
+  h1 { font-size: 34px; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-more" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
+</svg>
+<div class="app">
+  <nav class="rail" aria-label="Lists">
+    <div class="top"><span class="wordmark">Todo</span><div class="who"><span>Noor de Vries</span><a href="#signout">Sign out</a></div></div>
+    <div class="tabs">
+      <a class="tab" href="#" aria-current="page">Home</a>
+      <a class="tab" href="#">Groceries</a>
+      <a class="tab" href="#">Work</a>
+      <a class="tab" href="#">Errands</a>
+      <a class="tab new" href="#"><svg class="icon"><use href="#i-plus"/></svg>New list</a>
+    </div>
+  </nav>
+  <main class="main">
+    <div class="head">
+      <h1>Home</h1>
+      <div class="row" style="gap:0"><button class="text-btn" type="button">Mark all done</button><button class="icon-btn" type="button" aria-label="List actions"><svg class="icon"><use href="#i-more"/></svg></button></div>
+    </div>
+    <form class="add" onsubmit="return false">
+      <label class="field"><input placeholder="Add a todo" aria-label="New todo"><button class="icon-btn" type="button" aria-label="Add date"><svg class="icon"><use href="#i-cal"/></svg></button></label>
+      <button class="btn btn-primary" type="submit">Add</button>
+    </form>
+    <ul class="todos">
+      <li class="todo is-overdue"><label class="check"><input type="checkbox" aria-label="Call the plumber about the kitchen tap"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label>
+        <div class="body"><span class="ttl">Call the plumber about the kitchen tap</span><div class="meta"><span class="badge">Overdue</span><span class="due"><svg class="icon"><use href="#i-cal"/></svg>Sat 5 Dec</span></div></div>
+        <button class="icon-btn" type="button" aria-label="Actions for Call the plumber"><svg class="icon"><use href="#i-more"/></svg></button></li>
+      <li class="todo is-done"><label class="check"><input type="checkbox" checked aria-label="Oat milk"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label>
+        <div class="body"><span class="ttl">Oat milk</span></div><button class="icon-btn" type="button" aria-label="Actions for Oat milk"><svg class="icon"><use href="#i-more"/></svg></button></li>
+      <li class="todo"><label class="check"><input type="checkbox" aria-label="Book a dentist appointment"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label>
+        <div class="body"><span class="ttl">Book a dentist appointment</span><div class="meta"><span class="due"><svg class="icon"><use href="#i-cal"/></svg>Sat 12 Dec</span></div></div><button class="icon-btn" type="button" aria-label="Actions for Book a dentist appointment"><svg class="icon"><use href="#i-more"/></svg></button></li>
+      <li class="todo"><label class="check"><input type="checkbox" aria-label="Water the plants"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label>
+        <div class="body"><span class="ttl">Water the plants</span></div><button class="icon-btn" type="button" aria-label="Actions for Water the plants"><svg class="icon"><use href="#i-more"/></svg></button></li>
+      <li class="todo is-done"><label class="check"><input type="checkbox" checked aria-label="Return library books"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label>
+        <div class="body"><span class="ttl">Return library books</span></div><button class="icon-btn" type="button" aria-label="Actions for Return library books"><svg class="icon"><use href="#i-more"/></svg></button></li>
+      <li class="todo"><label class="check"><input type="checkbox" aria-label="Pay the energy bill"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label>
+        <div class="body"><span class="ttl">Pay the energy bill</span><div class="meta"><span class="due"><svg class="icon"><use href="#i-cal"/></svg>Fri 18 Dec</span></div></div><button class="icon-btn" type="button" aria-label="Actions for Pay the energy bill"><svg class="icon"><use href="#i-more"/></svg></button></li>
+      <li class="todo"><label class="check"><input type="checkbox" aria-label="Find the warranty card"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></label>
+        <div class="body"><span class="ttl">Find the warranty card for the washing machine before the repair visit on Thursday</span></div><button class="icon-btn" type="button" aria-label="Actions for Find the warranty card"><svg class="icon"><use href="#i-more"/></svg></button></li>
+    </ul>
+  </main>
+  <section class="sheet" aria-label="Components">
+    <h2>Buttons</h2>
+    <div class="row"><button class="btn btn-primary" type="button">Add</button><button class="btn btn-secondary" type="button">Cancel</button><button class="btn btn-danger" type="button">Delete list</button><button class="btn btn-primary" type="button" disabled>Save</button></div>
+    <h2>Field with error</h2>
+    <label class="field invalid"><input placeholder="List name" aria-label="List name" aria-invalid="true" aria-describedby="e1"></label>
+    <p class="err" id="e1">List name must be 1–100 characters</p>
+    <h2>Confirm</h2>
+    <div class="dialog" role="dialog" aria-labelledby="d1"><h3 id="d1">Delete “Home” and its 7 todos?</h3><p>This can’t be undone.</p><div class="row"><button class="btn btn-danger" type="button">Delete list</button><button class="btn btn-secondary" type="button">Cancel</button></div></div>
+    <h2>First run</h2>
+    <div class="empty"><h3>Start your first list</h3><p>Give it a name, like Groceries or Work.</p><form class="add" onsubmit="return false" style="margin:0"><label class="field"><input placeholder="List name" aria-label="List name"></label><button class="btn btn-primary" type="submit">Create list</button></form></div>
+  </section>
+</div>
+</body>
+</html>
