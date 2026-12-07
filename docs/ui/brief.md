@@ -1,6 +1,6 @@
 # UI brief: Todo (pilot app)
 
-Status: Direction approved 2026-12-07: D. Pastel outline
+Status: Direction approved 2026-12-07: D. Pastel outline. UI approved 2026-12-07.
 Spec: docs/spec.md · Track: product
 
 ## Product

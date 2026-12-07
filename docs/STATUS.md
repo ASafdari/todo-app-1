@@ -1,12 +1,13 @@
 # Status
 
 Phase: ui-design (branch `docs/ui-design`)
-State: awaiting approval (gate 2)
+State: UI approved 2026-12-07; next phase /design
 Updated: 2026-12-07
 
 Spec approved 2026-12-07; amended at ui-design gate 1 (AC-009, AC-009a, AC-025,
 AC-027, AC-037, AC-060, AC-073), each change answered by Ali.
 Direction approved 2026-12-07: D. Pastel outline. Flows approved 2026-12-07.
+UI approved 2026-12-07 (gate 2, Ali).
 
 Round 1 decisions (Ali, 2026-12-07): list rail from 1024 px; email pre-filled
 after an expired session (AC-006); duplicate-email message kept as an accepted
@@ -26,5 +27,6 @@ re-reviewed (budget spent), all checks and 6 stories pass.
 None.
 
 ## Next step
-Gate 2 (second look): Ali approves the UI with these changes. On approval:
-`UI approved <date>` here and in the brief, then `/design`.
+`/design`: program design for the tier 1 Next.js modulith, including the app-side
+token files, the visual tests (Playwright `toHaveScreenshot`) and the STRIDE
+table for auth and personal data. Open the PR for `docs/ui-design` first.
