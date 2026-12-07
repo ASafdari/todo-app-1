@@ -170,8 +170,10 @@ It never fills a list card or decorates.
 - **Headline** (400, 32 px, 1.3): section headings in sheets and the first-run
   heading.
 - **Title** (500, 23 px, 1.3): the list name on a card; dialog headings at 21 px.
-- **Body** (400, 16 px, 1.5): todo titles, fields, buttons (600).
-- **Label** (600, 14 px): meta lines, text buttons, errors; badges at 13 px.
+- **Body** (400, 16 px, 1.5): todo titles, fields, buttons (600), and every
+  sentence: hints, error lines, banners, toasts, dialog and empty-state copy.
+- **Label** (600, 14 px): meta lines, field labels, small and text buttons,
+  badges, list summaries and rail counts. Nothing is smaller than 14 px.
 
 ### Named Rules
 **The One Tall Title Rule.** Antonio appears once per screen, as its title. Never

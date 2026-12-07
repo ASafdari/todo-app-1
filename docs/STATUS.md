@@ -14,17 +14,17 @@ pilot exception (AC-009).
 
 Reviews: 3 rounds done (`docs/ui/rounds.md`); final verdicts approve (auth UX),
 changes required (the other five). Every BLOCKING finding was fixed afterwards,
-not re-reviewed, except the "Mark all done" undo, which needs Ali's decision. Audit 16/20, no P0/P1 (`docs/ui/audit.md`). Motion: one
+not re-reviewed; the "Mark all done" undo was added at gate 2 (AC-043). Audit 16/20, no P0/P1 (`docs/ui/audit.md`). Motion: one
 round, fixes not re-judged.
 
-## Open decisions (all Ali, gate 2)
-- Undo after "Mark all done": the core UX critic rates its absence BLOCKING; it
-  is new behaviour beyond AC-040 (spec change).
-- Open-todo count / next due date on list cards and the rail: no AC provides it.
-- Register "Name is required" message: AC-009 gives none.
-- Secondary text at 14 px (`text-sm`) on phones: reviewers ask for 16 px (token change).
-- Q8 repo licence: MIT or Apache-2.0 (non-blocking).
+Gate 2 decisions (Ali, 2026-12-07): undo after "Mark all done" (AC-043); list
+summary on cards and rail counts (AC-028); "Enter your name" (AC-009); sentences
+at 16 px; licence MIT (Q8). Applied to spec, flows, brief and mockups; not
+re-reviewed (budget spent), all checks and 6 stories pass.
+
+## Open decisions
+None.
 
 ## Next step
-Gate 2: Ali reviews `docs/ui/shots/gate2/` (local, git-ignored) and the open
-decisions. On approval: `UI approved <date>` here and in the brief, then `/design`.
+Gate 2 (second look): Ali approves the UI with these changes. On approval:
+`UI approved <date>` here and in the brief, then `/design`.

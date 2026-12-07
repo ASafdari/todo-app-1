@@ -450,3 +450,27 @@ rows, and reduced motion kept every state change visible. The judge raised:
 The budget is one round, so these fixes are not re-judged. After them,
 `checks`, `detect`, the nesting check, the DOM audit and all 5 stories are
 clean.
+
+## Gate 2 decisions (Ali, 2026-12-07)
+
+| Question | Decision | Changes |
+|---|---|---|
+| Undo after "Mark all done" | add it | AC-043. Shown as "5 todos marked done" with Undo in the toast slot, kept until the next action. States added: undo failed with Retry, and the no-JS form post. New story `mark-all-undo` (2 / 2). Flows J2 updated |
+| Open count / next due date | add it | AC-028. Each card shows its open count ("No todos", "All done"), the next due date and a rose "N overdue" badge. The rail shows open counts, and nothing at 0. A card's link is named by the list name, and the summary is its description |
+| Register "Name is required" | my recommendation | "Enter your name" (AC-009), shown in a new band |
+| Secondary text at 16 px | yes | Sentences are 16 px and labels 14 px. `text-xs` is removed, so nothing is under 14 px. The badge goes from 13 to 14 px |
+| Licence (Q8) | my choice | MIT, in `LICENSE`. The copyright holder is "the todo-app-1 authors" |
+
+These changes are not reviewed, because the budget is spent. After them, all of
+these are clean:
+- `checks`;
+- `detect`;
+- the nesting check;
+- the DOM audit;
+- `tokens.py --check`;
+- all 6 stories.
+
+**Caught on the way:** the first card summary made the card's accessible name
+run its spans together, as "GroceriesNo todos". The first-lists story found
+this. Fixed with `aria-labelledby` and `aria-describedby`. The rail count gets
+the same treatment, so the link reads "Home, 5 open".

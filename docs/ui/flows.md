@@ -62,22 +62,30 @@ field typed into (typing one field counts as 1 input).
   at once (AC-051). Without JS: each tap is a form post and the page returns to
   the same scroll position (anchor on the todo).
 - **Bulk path:** "Mark all done" (AC-040): one tap, all or nothing. It's hidden
-  when nothing is open (AC-042).
+  when nothing is open (AC-042). Afterwards "5 todos marked done · Undo" sits in
+  the toast slot above the add bar until the next action; Undo reopens exactly
+  the todos it changed (AC-043, Ali at gate 2). Without JS: the same message and
+  an Undo button on the reloaded page.
 - **Budget:** 1 input per todo; "Mark all done" 1 input.
 - **Errors:** failed save → error message, and the checkbox shows its saved state.
-  Undo: tap again (AC-035, the badge returns at once, AC-054).
+  Undo: tap again (AC-035, the badge returns at once, AC-054). A mis-tap on
+  "Mark all done": Undo, 1 input (AC-043); a failed undo changes nothing and
+  offers Retry.
 - **Real products:** Microsoft To Do: a round checkbox completes in place, then
   moves the task into a collapsible "Completed" section; Todo keeps done todos in
   place instead (spec AC-035). Google Tasks: one tap on the circle completes and
   moves it to a "Completed" group with an undo snackbar.
-- **Storyboard:** yes (`stories/tick-off.json`).
+- **Storyboard:** yes (`stories/tick-off.json`; the bulk path and its undo in
+  `stories/mark-all-undo.json`, budget 2: "Mark all done", then Undo).
 
 ## J3 Open a list / switch between lists — frequent (several times a day)
 - **Who / device:** user, phone first.
 - **Data:** 3–6 lists; names 8–20 characters.
 - **Plan (direction D):** inside a list, a row of list chips (lime = current,
   "All lists" first) switches lists in one tap. From the overview, one tap on a
-  list card. Sign-in lands on the page that was asked for (AC-001).
+  list card. Sign-in lands on the page that was asked for (AC-001). Each card
+  shows its open count, its next due date and an overdue count (AC-028), so the
+  overview says which list needs attention; the rail shows open counts.
 - **Wide screens (1024 px and up, Ali 2026-12-07):** a 240 px left rail lists
   All lists, every list with its colour dot, and "+ New list"; the chip row is
   for narrower screens.

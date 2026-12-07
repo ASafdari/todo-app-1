@@ -117,7 +117,8 @@ Session lifetimes:
   accepts and not already registered ("An account with this email already
   exists"; this reveals that an account exists, an accepted exception to the
   security rule for the local pilot without an email server, to revisit when
-  email exists); Name is required, at most 255 characters (Keycloak's limit);
+  email exists); Name is required ("Enter your name"), at most 255 characters (Keycloak's
+  limit);
   Password at least 8 characters ("Password must be at least 8 characters"),
   with no other rule; Confirm password must match ("Passwords don't match").
   On any error nothing is created and the entered Email and Name are kept.
@@ -162,6 +163,14 @@ Session lifetimes:
   Given a user with two or more lists / When they drag a list to a new position,
   or use its "Move up", "Move down", "Move to top" or "Move to bottom" controls /
   Then the new order is saved and shown on every later page load.
+- **AC-028** List summary
+  Given a list / When the lists overview is shown / Then its card shows the
+  number of its open todos ("4 open"; "No todos" when the list is empty; "All
+  done" when every todo is done), the earliest due date among its open todos if
+  any of them has one, and, when at least one open todo is overdue (AC-050 to
+  AC-054), a badge with the count ("1 overdue"). From 1024 px, each list in the
+  rail shows its number of open todos, and nothing when it is 0. The values
+  reflect the saved state when the page is loaded.
 - **AC-027** List colour
   Given any list / When it is shown on the lists overview / Then its card has one
   of four colours (lilac, mint, sky, peach), derived from the list's ID. The
@@ -220,6 +229,16 @@ Session lifetimes:
   completed" / Then they are asked to confirm, and the prompt states how many
   todos will be removed. On confirm, all done todos in the list are permanently
   deleted in one all-or-nothing operation. On cancel, nothing changes.
+- **AC-043** Undo "Mark all done"
+  Given "Mark all done" has just succeeded / When the list is shown / Then a
+  message states how many todos it marked done ("5 todos marked done") with an
+  "Undo" action. The message stays until the user's next action on the page or
+  until they leave it, with no time limit; only the latest "Mark all done" can be
+  undone. When the user chooses "Undo", the todos that "Mark all done" changed
+  become not done again in one all-or-nothing operation, except those deleted or
+  already reopened since. Positions are unchanged, and overdue badges return at
+  once (AC-054). If the undo fails, no todo changes, and the user sees an error
+  message and can try again.
 - **AC-042** Bulk actions unavailable
   Given a list where no todo is open (for "Mark all done") or no todo is done
   (for "Clear completed") / When the list is shown / Then that action is hidden.
@@ -251,7 +270,7 @@ Session lifetimes:
 ### No-JavaScript
 - **AC-060** Every form works without JS
   Given a browser with JavaScript disabled / When the user performs any action in
-  AC-003 and AC-020 to AC-041 / Then it completes with full-page form posts and
+  AC-003 and AC-020 to AC-043 / Then it completes with full-page form posts and
   gives the same saved result as with JS. Reordering uses "Move up", "Move
   down", "Move to top" and "Move to bottom", and confirmations use a
   confirmation page.
@@ -312,8 +331,7 @@ Session lifetimes:
   verification.
 - Data: Postgres. Runtime: Docker Compose (self-hosted). CI: GitHub Actions.
 - Every form works without JavaScript (progressive enhancement).
-- Public GitHub repo: no secrets in the repo. Licence: a free, permissive licence;
-  which one is TBD Q8.
+- Public GitHub repo: no secrets in the repo. Licence: MIT (`LICENSE`).
 - No deadline.
 
 ## Data and privacy
@@ -330,7 +348,7 @@ Session lifetimes:
 ## Open questions
 | # | Question | Owner | Blocks |
 |---|---|---|---|
-| Q8 | TBD: Which free licence: MIT or Apache-2.0? Doesn't block approval. | Ali | Constraints |
+| — | None open. Q8 (licence) resolved: MIT. | — | — |
 
 ## Changelog
 - 2026-12-07: created from `docs/notes/spec-notes.md` and the interview.
@@ -343,3 +361,7 @@ Session lifetimes:
 - 2026-12-07: amended at /ui-design round 1, answered by Ali: AC-006 pre-fills
   the email on sign-in after an expired session (`login_hint`); AC-009 records the
   account-enumeration message as an accepted pilot exception.
+- 2026-12-07: amended at /ui-design gate 2, each change answered by Ali: AC-009
+  "Enter your name"; AC-028 list summary (open count, next due date, overdue
+  count on cards; open count in the rail); AC-043 undo "Mark all done"; AC-060
+  covers AC-043; Q8 resolved (MIT).

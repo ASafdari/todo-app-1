@@ -223,6 +223,44 @@ LIST_MENU = (f'<ul class="menu" role="menu" aria-label="Actions for list Home" s
 
 
 # ---------- navigation ----------
+# AC-028: open count, earliest open due date, overdue count per list (sample data)
+SUMMARY = {
+    "Home": (5, "Sat 5 Dec", 1), "Home & garden": (5, "Sat 5 Dec", 1), "Groceries": (7, None, 0),
+    "Work": (3, "Mon 14 Dec", 0), "Errands": (0, None, 0), "Garden": (2, "Sun 20 Dec", 0),
+    "Books to read": (4, None, 0), "Trip to Lisbon": (6, "Fri 15 Jan", 0), "Bills": (2, "Thu 10 Dec", 1),
+}
+ALL_DONE = object()
+
+
+def summary_of(name):
+    if name in SUMMARY:
+        return SUMMARY[name]
+    return ((len(name) * 7) % 9, None, 0)
+
+
+_CARD = [0]
+
+
+def summary_html(name, override=None, sid=""):
+    n, due, over = override or summary_of(name)
+    if n is ALL_DONE:
+        main = "All done"
+    elif n == 0:
+        main = "No todos"
+    else:
+        main = f"{n} open"
+    d = (f'<span class="due">{icon("cal")}<span class="sr-only">next due </span>{due}</span>' if due else '')
+    b = (f'<span class="badge">{over} overdue</span>' if over else '')
+    return f'<span class="sum"{(" id=" + chr(34) + sid + chr(34)) if sid else ""}><span>{main}</span>{d}{b}</span>'
+
+
+def rail_count(name):
+    n = summary_of(name)[0]
+    if n is ALL_DONE or not n:
+        return ''
+    return f'<span class="count"><span class="sr-only">, </span><span data-n>{n}</span><span class="sr-only"> open</span></span>'
+
+
 def chips(current="Home", lists=None):
     lists = lists or LISTS + [("Garden", "mint")]
     out = [f'<a class="chip" href="lists.html">{icon("grid")}<span>All lists</span></a>']
@@ -236,7 +274,7 @@ def rail(current="Home", lists=None):
     many = lists is not None
     lists = lists or LISTS + [("Garden", "mint"), ("Books to read", "lilac")]
     items = "".join(
-        f'<li><a href="#{e(n.lower())}" data-rail="{e(n.lower())}"{" aria-current=\"page\"" if n == current else ""}><i class="dot c-{c}"></i><span>{e(n)}</span></a></li>'
+        f'<li><a href="#{e(n.lower())}" data-rail="{e(n.lower())}"{" aria-current=\"page\"" if n == current else ""}><i class="dot c-{c}"></i><span>{e(n)}</span>{rail_count(n)}</a></li>'
         for n, c in lists)
     return (f'<nav class="rail{" scroll" if many else ""}" aria-label="All your lists"><a href="lists.html">{icon("grid")}<span>All lists</span></a>'
             f'<h2>Lists</h2><ul>{items}</ul><a class="new" href="lists.html#new">{icon("plus")}<span>New list</span></a></nav>')
@@ -339,6 +377,9 @@ LIST_JS = r"""
     const empty = band.querySelector('[data-empty]');
     if (empty) empty.hidden = boxes.length > 0;
     if (panel) panel.hidden = boxes.length === 0;
+    const cnt = band.querySelector('.rail a[aria-current] .count');
+    const open = boxes.filter(b => !b.checked).length;
+    if (cnt) { cnt.querySelector('[data-n]').textContent = String(open); cnt.hidden = open === 0; }
   };
   band.addEventListener('change', ev => {
     const cb = ev.target.closest('.todo input[type=checkbox]');
@@ -398,7 +439,21 @@ LIST_JS = r"""
     form.querySelector('input[type=date]').focus();
   });
   const m = band.querySelector('[data-mark-all]');
-  if (m) m.addEventListener('click', () => { band.querySelectorAll('.todo input[type=checkbox]').forEach(cb => { if (!cb.checked) { cb.checked = true; cb.dispatchEvent(new Event('change', {bubbles:true})); } }); });
+  const dropToast = () => band.querySelectorAll('.addbar [data-undo-toast]').forEach(t => t.remove());
+  if (m) m.addEventListener('click', () => {
+    const changed = [...band.querySelectorAll('.todo input[type=checkbox]')].filter(cb => !cb.checked);
+    changed.forEach(cb => { cb.checked = true; cb.dispatchEvent(new Event('change', {bubbles:true})); });
+    dropToast();
+    const n = changed.length;
+    band.querySelector('.addbar').insertAdjacentHTML('afterbegin', `<div class="toast" role="status" data-undo-toast>${ic('check')}<span>${n} todo${n===1?'':'s'} marked done</span><button class="text-btn" type="button" data-undo>${ic('retry')}Undo</button></div>`);
+    band.querySelector('[data-undo]').addEventListener('click', () => {
+      changed.forEach(cb => { if (cb.isConnected && cb.checked) { cb.checked = false; cb.dispatchEvent(new Event('change', {bubbles:true})); } });
+      dropToast(); band.querySelector('.addbar input[name=title]')?.focus();
+    });
+    band.querySelector('[data-undo]').focus();
+  });
+  // the message stays until the next action
+  band.addEventListener('click', ev => { if (!ev.target.closest('[data-undo-toast], [data-mark-all]')) dropToast(); }, true);
   const dlg = band.querySelector('dialog');
   const c = band.querySelector('[data-clear]');
   if (c && dlg) c.addEventListener('click', () => {
@@ -491,6 +546,16 @@ def build_list():
               list_screen(items=HOME[:3] + [HOME[3]] + HOME[4:], rows_kw=dict(lifted=3, drop_after=1))),
         state("Clear completed: confirmation over the list (Base UI Alert Dialog)", list_screen(overlay=scrim(dialog("Remove 2 completed todos from “Home”?", "They’re deleted for good.", "Remove 2 todos")))),
         state("Tick didn’t reach the server: the row is back in its saved state, with Retry", list_screen(rows_kw=dict(row_err=(3, "Not saved. Check your connection.")))),
+        state("“Mark all done” done: the message and Undo stay above the add bar until the next action (AC-043)", list_screen(
+            items=[dict(td, done=True, overdue=False) for td in HOME], head=list_head(mark_all=False),
+            add=addbar(toast=f'<div class="toast" role="status">{icon("check")}<span>5 todos marked done</span><button class="text-btn" type="button">{icon("retry")}Undo</button></div>'))),
+        state("Undo failed (offline): the todos stay done; Retry tries the undo again", list_screen(
+            items=[dict(td, done=True, overdue=False) for td in HOME], head=list_head(mark_all=False),
+            add=addbar(toast=f'<div class="toast error" role="alert">{icon("alert")}<span>Couldn’t undo. Nothing was changed.</span><button class="text-btn" type="button">{icon("retry")}Retry</button></div>'))),
+        state("Without JavaScript: after the reload the same message, and Undo is a form post with the changed todos’ IDs", list_screen(
+            items=[dict(td, done=True, overdue=False) for td in HOME], head=list_head(mark_all=False), rows_kw=dict(nojs=True),
+            add='<form id="undo-mark-all" action="#" method="post" hidden><input type="hidden" name="ids" value="t1,t3,t4,t6,t7"></form>'
+                + addbar(toast=f'<div class="toast" role="status">{icon("check")}<span>5 todos marked done</span><button class="text-btn" type="submit" form="undo-mark-all">{icon("retry")}Undo</button></div>'))),
         state("“Mark all done” failed: nothing changed (toast above the add bar, with Retry)", list_screen(
             add=addbar(toast=f'<div class="toast error" role="alert">{icon("alert")}<span>Couldn’t mark the todos done. Nothing was changed.</span><button class="text-btn" type="button">{icon("retry")}Retry</button></div>'))),
         state("Adding on a slow network: the todo shows at once, marked “Saving…”; the field is ready for the next one",
@@ -513,8 +578,13 @@ def build_list():
 
 
 # ---------- lists overview ----------
-def card(name, colour, lang=None, cls=""):
-    return (f'<li><a class="card c-{colour}{(" " + cls) if cls else ""}" href="list.html" title="{e(name)}"><span class="name" dir="auto"{(" lang=" + chr(34) + lang + chr(34)) if lang else ""}>{e(name)}</span></a></li>')
+def card(name, colour, lang=None, cls="", summ=None):
+    _CARD[0] += 1
+    k = f"card{_CARD[0]}"
+    # the link's name is the list name; the summary is its description (AC-028)
+    return (f'<li><a class="card c-{colour}{(" " + cls) if cls else ""}" href="list.html" title="{e(name)}" aria-labelledby="{k}-n" aria-describedby="{k}-s">'
+            f'<span class="name" id="{k}-n" dir="auto"{(" lang=" + chr(34) + lang + chr(34)) if lang else ""}>{e(name)}</span>'
+            f'{summary_html(name, summ, k + "-s")}</a></li>')
 
 
 def overview(cards, header_extra="", title="Your lists", busy=False, above=""):
@@ -569,7 +639,7 @@ OVERVIEW_JS = r"""
         empty.querySelector('p').textContent = 'Lists you create appear below.';
       }
       const n = cards.children.length;
-      cards.insertAdjacentHTML('beforeend', `<li><a class="card c-${COLOURS[n % 4]}" href="list.html" title="${esc(name)}"><span class="name" dir="auto">${esc(name)}</span></a></li>`);
+      cards.insertAdjacentHTML('beforeend', `<li><a class="card c-${COLOURS[n % 4]}" href="list.html" title="${esc(name)}" aria-labelledby="new${n}-n" aria-describedby="new${n}-s"><span class="name" id="new${n}-n" dir="auto">${esc(name)}</span><span class="sum" id="new${n}-s"><span>No todos</span></span></a></li>`);
       input.value = ''; input.focus();
     });
   });
@@ -582,7 +652,7 @@ def build_overview():
                  '<div class="empty"><h2>Start your first list</h2><p>Give it a name, like Groceries or Work.</p>'
                  + new_list_form().replace('<form class="field-group"', '<form class="field-group" style="margin:0"') +
                  '</div></div>')
-    default_interactive = overview(LISTS + [(LONG_LIST[:52], "lilac")],
+    default_interactive = overview(LISTS + [card(LONG_LIST[:52], "lilac", summ=(ALL_DONE, None, 0))],
                                    header_extra=new_list_form().replace('data-new-list-form>', 'data-new-list-form hidden>'))
     many = list(zip(
         ["Home", "Groceries", "Work", "Errands", "Garden", "Books to read", "Gifts", "Car", "Trip to Lisbon", "Bills", "Kids’ school", "Recipes"],
@@ -903,6 +973,7 @@ def build_register():
         state("Register (Keycloak theme, AC-009)", register(), interactive=True),
         state("Field errors (Email and Name kept; browsers also check these before sending)", register({"email": "noor@example", "name": "Noor de Vries"},
               {"email": "Enter a valid email address", "password": "Password must be at least 8 characters", "confirm": "Passwords don’t match"})),
+        state("Name left empty (AC-009)", register({"email": "noor@example.com", "name": ""}, {"name": "Enter your name"})),
         state("Email already registered (AC-009; accepted pilot exception). “Sign in instead” opens sign-in with this email filled in",
               register({"email": "noor@example.com", "name": "Noor de Vries"},
               banner_html=banner("error", "<strong>An account with this email already exists.</strong> <a href=\"sign-in.html\">Sign in instead</a>"))),

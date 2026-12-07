@@ -53,9 +53,9 @@ network) and offline (request failed) where a request happens.
 
 | Screen / page | States | AC / QS ids |
 |---|---|---|
-| Lists overview | first run (empty), default, many lists (100), long and mixed-script names, create invalid ("List name must be 1–100 characters"), list limit ("You can have at most 100 lists"), reorder (drag + Move up/down), reorder (drag; keyboard and no-JS moves are in the list's menu) | AC-002, AC-008, AC-020–023, AC-025, AC-060 |
+| Lists overview | first run (empty), default (each card: open count, next due date, overdue badge; "No todos", "All done"), many lists (100), long and mixed-script names, create invalid ("List name must be 1–100 characters"), list limit ("You can have at most 100 lists"), reorder (drag + Move up/down), reorder (drag; keyboard and no-JS moves are in the list's menu) | AC-002, AC-008, AC-020–023, AC-025, AC-060 |
 | Rename list (no-JS page) | default, invalid name, stale ("This list changed since you opened it") | AC-023, AC-026, AC-060 |
-| List detail (todos) | empty list, default (open + done mixed, with and without due dates), overdue badges, all done ("Mark all done" hidden), none done ("Clear completed" hidden), 500 todos, long and mixed-script titles, create invalid title ("Title must be 1–200 characters"), invalid date ("Enter a date between 2000 and 2100"), todo limit ("A list can hold at most 500 todos"), "Mark all done" failed (error, nothing changed), reorder | AC-030–037, AC-040–042, AC-050–054, AC-060 |
+| List detail (todos) | empty list, default (open + done mixed, with and without due dates), overdue badges, all done ("Mark all done" hidden), none done ("Clear completed" hidden), 500 todos, long and mixed-script titles, create invalid title ("Title must be 1–200 characters"), invalid date ("Enter a date between 2000 and 2100"), todo limit ("A list can hold at most 500 todos"), "Mark all done" failed (error, nothing changed), "Mark all done" done with Undo, undo failed, reorder; rail open counts | AC-028, AC-030–037, AC-040–043, AC-050–054, AC-060 |
 | Edit todo (inline with JS; page without) | default, invalid title, invalid date, stale ("This todo changed since you opened it"), remove due date | AC-034, AC-038, AC-060 |
 | Confirm delete list (dialog with JS; page without) | with N todos, with 0 todos | AC-024, AC-060 |
 | Confirm clear completed (dialog with JS; page without) | with N done todos | AC-041, AC-060 |
@@ -92,6 +92,10 @@ See `references/sources.md`. Per reference: file, URL, what it's for. At least
 - Delete is outlined everywhere. Filled red is only for a dialog's confirming
   button. Dialog buttons read Cancel, then the action, in every layout.
 - From 1024 px a left rail of lists replaces the chip row (Ali, 2026-12-07).
+- Text sizes (Ali, gate 2): sentences (hints, error lines, dialog, banner and
+  empty-state copy) are `text-base` (16 px) at every width; short labels (meta
+  dates, field labels, small buttons, badges, counts) are `text-sm` (14 px).
+  Nothing is smaller than 14 px.
 - What I changed in it: lime left out of the list colours (4 pastels: lilac, mint, sky, peach), so an unselected list never looks selected.
 
 ## Motion spec (after the screens pass)
